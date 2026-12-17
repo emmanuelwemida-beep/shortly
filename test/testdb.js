@@ -23,7 +23,8 @@ async function startTestDB() {
   let uri = process.env.MONGO_URL;
   if (!uri) {
     const { MongoMemoryServer } = require('mongodb-memory-server');
-    memoryServer = await MongoMemoryServer.create();
+    // The first start on a machine can be slow; the default limit is 10 seconds.
+    memoryServer = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
     uri = memoryServer.getUri();
   }
   const dbName = `test_${process.pid}_${Date.now()}`;
